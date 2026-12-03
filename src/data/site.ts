@@ -203,7 +203,7 @@ export const PASSES_TYPE: readonly Pass_type[] = [
     id: "Maze Solver",
     kind: "OMEGA 2.0/ IEEE",
     title: "IEEE",
-    price: "1799",
+    price: "1499",
   },
   {
     id: "day-03",
