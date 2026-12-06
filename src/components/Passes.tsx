@@ -30,11 +30,11 @@ export function Passes() {
               </div>
 
               <div className="pass-grid" aria-label={`${pass.title} passes`}>
-                {PASSES_TYPE.map((passType) => (
-                  <Reveal as="article" key={passType.id} className="pass">
+                {PASSES_TYPE.map((passType, index) => (
+                  <Reveal as="article" key={passType.title} className="pass">
                     <div className="pass__topline">
                       <small>{passType.kind}</small>
-                      <span>NO. 0{passType.id === "Line Follower" ? "1" : "2"}</span>
+                      <span>NO. 0{index + 1}</span>
                     </div>
 
                     <div className="pass__details">

@@ -32,6 +32,10 @@ const GOOGLE_FORM_URL_BY_COMBO = {
   "Maze Solver|Non-IEEE":
     process.env.GOOGLE_FORM_URL_MAZE_SOLVER_NON_IEEE?.trim(),
 };
+const PAYMENT_QR_VALUE = process.env.PAYMENT_QR_VALUE?.trim() || "";
+const WHATSAPP_GROUP_URL =
+  process.env.WHATSAPP_GROUP_URL?.trim() ||
+  "https://whatsapp.com/channel/0029VbDPraS4inon0RDhAd3P";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME ?? "kz";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "14032000";
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN?.trim() || randomUUID();
@@ -52,13 +56,14 @@ const MAX_MEMBERSHIP_ID_LENGTH = 100;
 const REGISTRATION_SELECT = `
   id, team_name, name, mobile_number, mail, department, college,
   ambassador_code, event_title, pass_title, payment_status, order_id,
-  ticket_token, short_code, event_id, user_id, checked_in, checked_in_at,
-  checked_in_by, created_at
+  transaction_id, ticket_token, short_code, event_id, user_id, checked_in,
+  checked_in_at, checked_in_by, created_at
 `;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_RE = /^\d{10}$/;
 const AMBASSADOR_RE = /^\d{6}$/;
+const TRANSACTION_ID_RE = /^[A-Za-z0-9._/-]{4,100}$/;
 
 const insertRegistration = db.prepare(`
   INSERT INTO registrations (
@@ -118,6 +123,10 @@ const selectTeamMembers = db.prepare(`
 
 const updatePaymentStatus = db.prepare(`
   UPDATE registrations SET payment_status = ? WHERE id = ?
+`);
+
+const updateTransactionId = db.prepare(`
+  UPDATE registrations SET transaction_id = ? WHERE id = ?
 `);
 
 const issueTicket = db.prepare(`
@@ -184,6 +193,7 @@ function toPublicRegistration(row, members = []) {
     passTitle: row.pass_title,
     paymentStatus: row.payment_status,
     orderId: row.order_id ?? null,
+    transactionId: row.transaction_id ?? "",
     ticketToken: row.ticket_token ?? "",
     shortCode: row.short_code ?? "",
     eventId: row.event_id ?? "",
@@ -549,10 +559,14 @@ app.post("/api/register", registerRateLimit, (req, res) => {
     });
   }
 
+  const paymentFormUrl = googleFormUrlFor(data.eventTitle, data.passTitle);
+
   return res.status(201).json({
     id,
     paymentStatus: "PENDING",
-    googleFormUrl: googleFormUrlFor(data.eventTitle, data.passTitle),
+    googleFormUrl: paymentFormUrl,
+    paymentQrValue: PAYMENT_QR_VALUE || paymentFormUrl,
+    whatsappGroupUrl: WHATSAPP_GROUP_URL,
     registration: {
       teamName: data.teamName,
       name: data.name,
@@ -563,6 +577,38 @@ app.post("/api/register", registerRateLimit, (req, res) => {
     },
   });
 });
+
+app.post(
+  "/api/registrations/:id/transaction",
+  registerRateLimit,
+  (req, res) => {
+    const registration = selectRegistration.get(req.params.id);
+    if (!registration) {
+      return res.status(404).json({ error: "Registration not found." });
+    }
+
+    const transactionId = asString(req.body?.transactionId);
+    if (!TRANSACTION_ID_RE.test(transactionId)) {
+      return res.status(400).json({
+        error:
+          "Enter a valid transaction ID (4–100 letters, numbers, or . _ / -).",
+        fields: {
+          transactionId:
+            "Enter a valid transaction ID (4–100 letters, numbers, or . _ / -).",
+        },
+      });
+    }
+
+    updateTransactionId.run(transactionId, registration.id);
+
+    return res.json({
+      id: registration.id,
+      transactionId,
+      paymentStatus: registration.payment_status,
+      whatsappGroupUrl: WHATSAPP_GROUP_URL,
+    });
+  },
+);
 
 app.get("/api/ticket/lookup", ticketLookupRateLimit, (req, res) => {
   const query = asString(req.query.query).slice(0, 100);

@@ -38,7 +38,6 @@ export type Pass = {
 };
 
 export type Pass_type = {
-  id: string;
   kind: string;
   title: string;
   price: string;
@@ -194,19 +193,16 @@ export const PASSES: readonly Pass[] = [
 
 export const PASSES_TYPE: readonly Pass_type[] = [
   {
-    id: "Line Follower",
     kind: "OMEGA 2.0 / RAS",
     title: "RAS",
-    price: "1799",
+    price: "1099",
   },
   {
-    id: "Maze Solver",
     kind: "OMEGA 2.0/ IEEE",
     title: "IEEE",
     price: "1499",
   },
   {
-    id: "day-03",
     kind: "OMEGA 2.0 / Non-IEEE",
     title: "Non-IEEE",
     price: "1799",

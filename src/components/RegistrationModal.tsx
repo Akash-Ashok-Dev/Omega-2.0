@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { QRCodeSVG } from "qrcode.react";
 
 import { apiUrl } from "@/lib/api";
 
@@ -12,6 +13,8 @@ type RegistrationResponse = {
   id: string;
   paymentStatus: string;
   googleFormUrl: string;
+  paymentQrValue: string;
+  whatsappGroupUrl: string;
   registration: {
     teamName: string;
     name: string;
@@ -22,7 +25,13 @@ type RegistrationResponse = {
   };
 };
 
-type Phase = "form" | "submitting" | "success" | "error";
+type Phase =
+  | "form"
+  | "submitting"
+  | "qr"
+  | "transaction"
+  | "saving"
+  | "success";
 
 type MemberField =
   | "name"
@@ -44,6 +53,7 @@ const EMPTY_MEMBER: MemberInput = {
   rasId: "",
   ieeeId: "",
 };
+const TRANSACTION_ID_RE = /^[A-Za-z0-9._/-]{4,100}$/;
 
 function memberHasContent(member: MemberInput) {
   return Boolean(
@@ -68,13 +78,14 @@ export function RegistrationModal({
   const [error, setError] = useState("");
   const [result, setResult] = useState<RegistrationResponse | null>(null);
   const [teamName, setTeamName] = useState("");
+  const [transactionId, setTransactionId] = useState("");
   const [members, setMembers] = useState<MemberInput[]>(() =>
     Array.from({ length: TEAM_SIZE }, () => ({ ...EMPTY_MEMBER })),
   );
 
-  const isSubmitting = phase === "submitting";
-  const isComplete = phase === "success";
-  const fieldsDisabled = isSubmitting || isComplete;
+  const isSaving = phase === "saving";
+  const isSubmitting = phase === "submitting" || isSaving;
+  const fieldsDisabled = isSubmitting || phase === "success";
   const membershipField =
     passTitle === "RAS" ? "rasId" : passTitle === "IEEE" ? "ieeeId" : null;
   const membershipLabel =
@@ -186,9 +197,9 @@ export function RegistrationModal({
 
       const next = body as RegistrationResponse;
       setResult(next);
-      setPhase("success");
+      setPhase("qr");
     } catch (caught) {
-      setPhase("error");
+      setPhase("form");
       setError(
         caught instanceof Error
           ? caught.message
@@ -196,6 +207,79 @@ export function RegistrationModal({
       );
     }
   }
+
+  async function handleTransactionSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!result || isSaving) return;
+
+    setError("");
+    const value = transactionId.trim();
+
+    if (!TRANSACTION_ID_RE.test(value)) {
+      setError(
+        "Enter a valid transaction ID (4–100 letters, numbers, or . _ / -).",
+      );
+      return;
+    }
+
+    setPhase("saving");
+
+    try {
+      const response = await fetch(
+        apiUrl(`/api/registrations/${result.id}/transaction`),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transactionId: value }),
+        },
+      );
+      const body = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const fieldError = body?.fields
+          ? Object.values(body.fields)[0]
+          : undefined;
+        const message =
+          typeof fieldError === "string" ? fieldError : body?.error;
+        throw new Error(
+          typeof message === "string"
+            ? message
+            : "Could not submit your transaction ID. Please try again.",
+        );
+      }
+
+      setTransactionId(value);
+      setResult((current) =>
+        current
+          ? {
+              ...current,
+              whatsappGroupUrl:
+                typeof body?.whatsappGroupUrl === "string" &&
+                body.whatsappGroupUrl
+                  ? body.whatsappGroupUrl
+                  : current.whatsappGroupUrl,
+            }
+          : current,
+      );
+      setPhase("success");
+    } catch (caught) {
+      setPhase("transaction");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Could not submit your transaction ID. Please try again.",
+      );
+    }
+  }
+
+  const headline =
+    phase === "success"
+      ? "You're in."
+      : phase === "qr"
+        ? "Scan & pay."
+        : phase === "transaction" || phase === "saving"
+          ? "Confirm your payment."
+          : "Secure your pass.";
 
   return (
     <div
@@ -231,19 +315,44 @@ export function RegistrationModal({
             <p className="eyebrow">
               REGISTRATION / {eventTitle} / {passTitle}
             </p>
-            <h2 id="registration-modal-title">
-              {result ? "Registration received." : "Secure your pass."}
-            </h2>
-            {!result && (
+            <h2 id="registration-modal-title">{headline}</h2>
+            {phase === "form" && (
               <p>
                 Enter your team name and member details below. Member 1 is the
                 team leader; members 2–4 are optional. Every required field must
                 be complete before you continue.
               </p>
             )}
+            {phase === "qr" && (
+              <p>
+                Scan the QR code with any UPI app to complete your payment. Keep
+                the transaction ID or reference number from your payment receipt
+                handy, then click next.
+              </p>
+            )}
+            {(phase === "transaction" || phase === "saving") && (
+              <p>
+                Enter the transaction ID from your payment receipt. Our team
+                will verify it before issuing your ticket.
+              </p>
+            )}
+            {phase === "success" && (
+              <p>
+                Your transaction ID has been received. Join the WhatsApp group
+                for event updates — your ticket QR will be emailed once the
+                organizers confirm your payment.
+              </p>
+            )}
           </div>
 
-          {result && (
+          {result && phase !== "form" && phase !== "submitting" && (
+            <p className="registration-modal__ref">
+              TEAM: {result.registration.teamName} · ID: {result.id} · STATUS:{" "}
+              {result.paymentStatus}
+            </p>
+          )}
+
+          {result && phase === "qr" && (
             <div className="registration-modal__payment">
               <div className="registration-modal__payment-details">
                 <p className="eyebrow">
@@ -251,24 +360,106 @@ export function RegistrationModal({
                   {result.registration.passTitle}
                 </p>
                 <p>
-                  Open the Google Form to complete your payment. Your pass will
-                  be confirmed after the organizers verify your payment. Once
-                  confirmed, the ticket QR will be emailed to you and available
-                  on the ticket page.
-                  Keep your registration ID safe — you will need it for
-                  verification.
+                  Open your UPI app, scan this QR code, and pay the pass amount.
+                  After paying, tap next and submit the transaction ID shown in
+                  your app.
+                </p>
+                <p>
+                  Your pass will be confirmed after the organizers verify your
+                  payment. The ticket QR will be emailed to you and available on
+                  the ticket page.
+                </p>
+              </div>
+              <div className="registration-modal__qr">
+                <div className="registration-modal__qr-code">
+                  <QRCodeSVG
+                    value={result.paymentQrValue}
+                    size={220}
+                    level="M"
+                    bgColor="#ffffff"
+                    fgColor="#000000"
+                    marginSize={2}
+                    title="Payment QR code"
+                  />
+                </div>
+                <span>SCAN TO PAY</span>
+              </div>
+              <div className="registration-modal__actions">
+                <button
+                  className="registration-form__submit"
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setPhase("transaction");
+                  }}
+                >
+                  Next: enter transaction ID ↗
+                </button>
+              </div>
+            </div>
+          )}
+
+          {result && (phase === "transaction" || phase === "saving") && (
+            <form
+              className="registration-form registration-form--transaction"
+              onSubmit={handleTransactionSubmit}
+            >
+              <label className="registration-form__team-name">
+                Transaction ID
+                <input
+                  type="text"
+                  value={transactionId}
+                  onChange={(event) => setTransactionId(event.target.value)}
+                  minLength={4}
+                  maxLength={100}
+                  pattern="[A-Za-z0-9._/-]{4,100}"
+                  title="Enter the transaction ID from your payment receipt"
+                  placeholder="e.g. 123456789012"
+                  required
+                  autoComplete="off"
+                  disabled={isSaving}
+                  autoFocus
+                />
+              </label>
+
+              {error && (
+                <p className="registration-form__error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                className="registration-form__submit"
+                type="submit"
+                disabled={isSaving}
+              >
+                {isSaving ? "Submitting…" : "Submit transaction ID ↗"}
+              </button>
+            </form>
+          )}
+
+          {result && phase === "success" && (
+            <div className="registration-modal__payment">
+              <div className="registration-modal__payment-details">
+                <p className="eyebrow">
+                  PAYMENT SUBMITTED / {result.registration.eventTitle} /{" "}
+                  {result.registration.passTitle}
+                </p>
+                <p>
+                  We have received your transaction ID. Keep your registration
+                  ID safe — you will need it for verification.
                 </p>
                 <p className="registration-modal__ref">
-                  TEAM: {result.registration.teamName}
-                </p>
-                <p className="registration-modal__ref">ID: {result.id}</p>
-                <p className="registration-modal__ref">
-                  STATUS: {result.paymentStatus}
+                  TRANSACTION ID: {transactionId}
                 </p>
               </div>
               <div className="registration-modal__form-link">
-                <a href={result.googleFormUrl} target="_blank" rel="noreferrer">
-                  Open Google Form ↗
+                <a
+                  href={result.whatsappGroupUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Join WhatsApp group ↗
                 </a>
               </div>
             </div>
@@ -454,7 +645,9 @@ export function RegistrationModal({
                   type="submit"
                   disabled={fieldsDisabled}
                 >
-                  {isSubmitting ? "Saving details…" : "Continue to payment ↗"}
+                  {phase === "submitting"
+                    ? "Saving details…"
+                    : "Continue to payment ↗"}
                 </button>
               </form>
             </>

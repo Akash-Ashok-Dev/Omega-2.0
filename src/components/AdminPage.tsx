@@ -41,6 +41,7 @@ type Registration = {
   passTitle: string;
   paymentStatus: PaymentStatus;
   orderId: string | null;
+  transactionId: string;
   ticketToken: string;
   shortCode: string;
   eventId: string;
@@ -284,6 +285,11 @@ function StatusGroup({
                               {record.ticketToken
                                 ? `TICKET ISSUED / ${record.shortCode}`
                                 : "TICKET PENDING CONFIRMATION"}
+                            </p>
+                            <p className="admin-team-details__checkin">
+                              {record.transactionId
+                                ? `TRANSACTION ID / ${record.transactionId}`
+                                : "TRANSACTION ID NOT SUBMITTED"}
                             </p>
                             <ul>
                               {members.map((member) => (

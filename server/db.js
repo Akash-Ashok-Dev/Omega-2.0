@@ -37,6 +37,7 @@ db.exec(`
     payment_status TEXT NOT NULL DEFAULT 'PENDING'
       CHECK (payment_status IN ('PENDING', 'SUCCESS', 'FAILED')),
     order_id TEXT,
+    transaction_id TEXT,
     ticket_token TEXT,
     short_code TEXT,
     event_id TEXT NOT NULL DEFAULT '',
@@ -164,6 +165,7 @@ function addRegistrationColumn(name, definition) {
   registrationColumnNames.add(name);
 }
 
+addRegistrationColumn("transaction_id", "TEXT");
 addRegistrationColumn("ticket_token", "TEXT");
 addRegistrationColumn("short_code", "TEXT");
 addRegistrationColumn("event_id", "TEXT NOT NULL DEFAULT ''");
