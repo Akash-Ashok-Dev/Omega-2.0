@@ -309,7 +309,7 @@ footer {
   flex-direction: column;
   align-items: flex-end;
   gap: 18px;
-  transform: translateY(200px);
+  transform: translateY(170px);
 }
 
 .hero h1 {
@@ -355,7 +355,7 @@ footer {
   color: var(--lime);
   font-family: "DM Mono", monospace;
   backdrop-filter: blur(6px);
-  transform: translateY(clamp(180px, 35vh, 270px));
+  transform: translateY(clamp(150px, calc(35vh - 30px), 240px));
 }
 
 .countdown__label {
