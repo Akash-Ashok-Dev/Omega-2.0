@@ -268,7 +268,7 @@ function StatusGroup({
                         <td colSpan={9}>
                           <div className="admin-team-details">
                             <p className="admin-team-details__head">
-                              TEAM MEMBERS / {members.length} OF 4
+                              TEAM MEMBERS / {members.length} OF 3
                             </p>
                             {record.checkedIn && (
                               <p className="admin-team-details__checkin">

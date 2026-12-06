@@ -108,7 +108,7 @@ const ALLOWED_EVENTS = new Set(["Line Follower", "Maze Solver"]);
 const ALLOWED_EVENT_IDS = new Set(["line-follower", "maze-solver"]);
 const ALLOWED_PASS_TYPES = new Set(["RAS", "IEEE", "Non-IEEE"]);
 const PAYMENT_STATUSES = new Set(["PENDING", "SUCCESS", "FAILED"]);
-const MAX_TEAM_MEMBERS = 4;
+const MAX_TEAM_MEMBERS = 3;
 const MAX_MEMBERSHIP_ID_LENGTH = 100;
 
 const REGISTRATION_SELECT = `

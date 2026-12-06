@@ -43,7 +43,7 @@ type MemberField =
   | "ieeeId";
 type MemberInput = Record<MemberField, string>;
 
-const TEAM_SIZE = 4;
+const TEAM_SIZE = 3;
 const EMPTY_MEMBER: MemberInput = {
   name: "",
   mobileNumber: "",
@@ -319,7 +319,7 @@ export function RegistrationModal({
             {phase === "form" && (
               <p>
                 Enter your team name and member details below. Member 1 is the
-                team leader; members 2–4 are optional. Every required field must
+                team leader; members 2–3 are optional. Every required field must
                 be complete before you continue.
               </p>
             )}
