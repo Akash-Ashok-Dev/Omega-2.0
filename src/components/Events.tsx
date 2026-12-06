@@ -15,14 +15,24 @@ export function Events() {
   const isLaptop = useMediaQuery(LAPTOP_QUERY);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const goToPass = (eventId: string) => {
+    const target = document.getElementById(`pass-${eventId}`);
+    if (!target) return;
+
+    window.history.replaceState(null, "", `#pass-${eventId}`);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleKeyDown = (
     event: KeyboardEvent<HTMLElement>,
     index: number,
+    eventId: string,
   ) => {
     if (event.key !== "Enter" && event.key !== " ") return;
 
     event.preventDefault();
     setActiveIndex(index);
+    goToPass(eventId);
   };
 
   const heading = (
@@ -61,11 +71,14 @@ export function Events() {
                         "--event-accent": event.accent ?? "var(--lime)",
                       } as EventPanelStyle
                     }
-                    onClick={() => setActiveIndex(index)}
+                    onClick={() => {
+                      setActiveIndex(index);
+                      goToPass(event.id);
+                    }}
                     onMouseEnter={() => setActiveIndex(index)}
                     onFocus={() => setActiveIndex(index)}
                     onKeyDown={(keyboardEvent) =>
-                      handleKeyDown(keyboardEvent, index)
+                      handleKeyDown(keyboardEvent, index, event.id)
                     }
                     tabIndex={0}
                     role="button"
@@ -113,6 +126,19 @@ export function Events() {
                 as="article"
                 key={event.id}
                 className={`event-card${event.large ? " event-card--large" : ""}`}
+                onClick={() => goToPass(event.id)}
+                onKeyDown={(keyboardEvent: KeyboardEvent<HTMLElement>) => {
+                  if (
+                    keyboardEvent.key !== "Enter" &&
+                    keyboardEvent.key !== " "
+                  ) return;
+
+                  keyboardEvent.preventDefault();
+                  goToPass(event.id);
+                }}
+                tabIndex={0}
+                role="button"
+                aria-label={`View ${event.title} pass`}
               >
                 <img
                   className="event-card__image"

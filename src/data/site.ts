@@ -178,13 +178,13 @@ export const EVENT_PICS: readonly EventPic[] = [
 
 export const PASSES: readonly Pass[] = [
   {
-    id: "Line Follower",
+    id: "line-follower",
     kind: "OMEGA 2.0 / Line Follower",
     title: "Line Follower",
     description: "Robotics workshops, prelims & arena time",
   },
   {
-    id: "Maze Solver",
+    id: "maze-solver",
     kind: "OMEGA 2.0 / Maze Solver",
     title: "Maze Solver",
     description: "Combats, maze runs & tech expos",

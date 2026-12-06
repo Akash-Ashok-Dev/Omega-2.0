@@ -1310,7 +1310,6 @@ section {
 
 .pass-group__heading small,
 .pass small,
-.pass__eyebrow,
 .pass .price {
   font-family: "DM Mono", monospace;
 }
@@ -1391,6 +1390,12 @@ section {
   gap: 12px;
 }
 
+.pass__topline > small {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
 .pass__topline > span {
   color: rgba(205, 190, 255, 0.6);
   font: 0.62rem/1 "DM Mono", monospace;
@@ -1406,12 +1411,6 @@ section {
 .pass > * {
   position: relative;
   z-index: 1;
-}
-
-.pass__eyebrow {
-  color: #ffe066;
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
 }
 
 .pass h3 {
@@ -1547,6 +1546,69 @@ section {
   display: grid;
   gap: 72px;
   max-width: 1320px;
+}
+
+.timeline-stage {
+  position: relative;
+}
+
+.timeline-stage--locked .timeline {
+  max-height: 72vh;
+  overflow: hidden;
+  filter: blur(8px);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+.timeline-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(17, 17, 17, 0.72),
+    rgba(17, 17, 17, 0.2) 58%,
+    transparent 100%
+  );
+}
+
+.timeline-lock__eyebrow {
+  color: var(--lime);
+  font: 0.7rem/1 "DM Mono", monospace;
+  letter-spacing: 0.2em;
+}
+
+.timeline-lock strong {
+  color: #fff;
+  font: clamp(3rem, 9vw, 7rem) / 0.88 "Anton", sans-serif;
+  text-transform: uppercase;
+  text-shadow: 5px 5px 0 #5a4a00, 7px 7px 0 var(--lime);
+}
+
+.timeline-lock p {
+  max-width: 42ch;
+  color: #d3d3d3;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .timeline-day {
@@ -1910,6 +1972,15 @@ section {
 
   .timeline {
     gap: 54px;
+  }
+
+  .timeline-stage--locked .timeline {
+    max-height: 64vh;
+    filter: blur(6px);
+  }
+
+  .timeline-lock strong {
+    font-size: clamp(2.8rem, 14vw, 4.5rem);
   }
 
   .timeline-track {

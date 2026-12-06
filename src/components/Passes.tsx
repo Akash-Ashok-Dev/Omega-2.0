@@ -23,7 +23,12 @@ export function Passes() {
 
         <div className="pass-groups">
           {PASSES.map((pass) => (
-            <Reveal as="section" key={pass.id} className="pass-group">
+            <Reveal
+              as="section"
+              key={pass.id}
+              id={`pass-${pass.id}`}
+              className="pass-group"
+            >
               <div className="pass-group__heading">
                 <small>{pass.kind}</small>
                 <p>{pass.description}</p>
@@ -38,7 +43,6 @@ export function Passes() {
                     </div>
 
                     <div className="pass__details">
-                      <span className="pass__eyebrow">OMEGA &apos;26 / ADMIT ONE</span>
                       <h3>{pass.title}</h3>
                       <p>FOR {passType.title} MEMBER</p>
                       <div className="pass__meta">
