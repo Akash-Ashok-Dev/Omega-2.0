@@ -2283,6 +2283,19 @@ section {
   text-transform: uppercase;
 }
 
+.registration-modal__qr-link {
+  max-width: 260px;
+  color: var(--lime);
+  font: 0.68rem/1.5 "DM Mono", monospace;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
+.registration-modal__qr-link:hover {
+  color: #fff;
+}
+
 .registration-modal__actions {
   grid-column: 1 / -1;
   display: flex;

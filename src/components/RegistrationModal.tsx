@@ -383,6 +383,14 @@ export function RegistrationModal({
                   />
                 </div>
                 <span>SCAN TO PAY</span>
+                <a
+                  className="registration-modal__qr-link"
+                  href={result.googleFormUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {result.googleFormUrl}
+                </a>
               </div>
               <div className="registration-modal__actions">
                 <button

@@ -33,6 +33,64 @@ const GOOGLE_FORM_URL_BY_COMBO = {
     process.env.GOOGLE_FORM_URL_MAZE_SOLVER_NON_IEEE?.trim(),
 };
 const PAYMENT_QR_VALUE = process.env.PAYMENT_QR_VALUE?.trim() || "";
+const PAYMENT_QR_VALUES = {
+  RAS: process.env.PAYMENT_QR_VALUE_RAS?.trim() || "",
+  IEEE: process.env.PAYMENT_QR_VALUE_IEEE?.trim() || "",
+  "Non-IEEE": process.env.PAYMENT_QR_VALUE_NON_IEEE?.trim() || "",
+};
+const PAYMENT_QR_VALUE_BY_COMBO = {
+  "Line Follower|RAS":
+    process.env.PAYMENT_QR_VALUE_LINE_FOLLOWER_RAS?.trim(),
+  "Line Follower|IEEE":
+    process.env.PAYMENT_QR_VALUE_LINE_FOLLOWER_IEEE?.trim(),
+  "Line Follower|Non-IEEE":
+    process.env.PAYMENT_QR_VALUE_LINE_FOLLOWER_NON_IEEE?.trim(),
+  "Maze Solver|RAS": process.env.PAYMENT_QR_VALUE_MAZE_SOLVER_RAS?.trim(),
+  "Maze Solver|IEEE": process.env.PAYMENT_QR_VALUE_MAZE_SOLVER_IEEE?.trim(),
+  "Maze Solver|Non-IEEE":
+    process.env.PAYMENT_QR_VALUE_MAZE_SOLVER_NON_IEEE?.trim(),
+};
+const GOOGLE_FORM_URL_BACKUP = process.env.GOOGLE_FORM_URL_BACKUP?.trim() || "";
+const GOOGLE_FORM_URL_BACKUP_BY_PASS = {
+  RAS: process.env.GOOGLE_FORM_URL_BACKUP_RAS?.trim() || "",
+  IEEE: process.env.GOOGLE_FORM_URL_BACKUP_IEEE?.trim() || "",
+  "Non-IEEE": process.env.GOOGLE_FORM_URL_BACKUP_NON_IEEE?.trim() || "",
+};
+const GOOGLE_FORM_URL_BACKUP_BY_COMBO = {
+  "Line Follower|RAS":
+    process.env.GOOGLE_FORM_URL_BACKUP_LINE_FOLLOWER_RAS?.trim() || "",
+  "Line Follower|IEEE":
+    process.env.GOOGLE_FORM_URL_BACKUP_LINE_FOLLOWER_IEEE?.trim() || "",
+  "Line Follower|Non-IEEE":
+    process.env.GOOGLE_FORM_URL_BACKUP_LINE_FOLLOWER_NON_IEEE?.trim() || "",
+  "Maze Solver|RAS":
+    process.env.GOOGLE_FORM_URL_BACKUP_MAZE_SOLVER_RAS?.trim() || "",
+  "Maze Solver|IEEE":
+    process.env.GOOGLE_FORM_URL_BACKUP_MAZE_SOLVER_IEEE?.trim() || "",
+  "Maze Solver|Non-IEEE":
+    process.env.GOOGLE_FORM_URL_BACKUP_MAZE_SOLVER_NON_IEEE?.trim() || "",
+};
+const PAYMENT_QR_VALUE_BACKUP = process.env.PAYMENT_QR_VALUE_BACKUP?.trim() || "";
+const PAYMENT_QR_VALUE_BACKUP_BY_PASS = {
+  RAS: process.env.PAYMENT_QR_VALUE_BACKUP_RAS?.trim() || "",
+  IEEE: process.env.PAYMENT_QR_VALUE_BACKUP_IEEE?.trim() || "",
+  "Non-IEEE": process.env.PAYMENT_QR_VALUE_BACKUP_NON_IEEE?.trim() || "",
+};
+const PAYMENT_QR_VALUE_BACKUP_BY_COMBO = {
+  "Line Follower|RAS":
+    process.env.PAYMENT_QR_VALUE_BACKUP_LINE_FOLLOWER_RAS?.trim() || "",
+  "Line Follower|IEEE":
+    process.env.PAYMENT_QR_VALUE_BACKUP_LINE_FOLLOWER_IEEE?.trim() || "",
+  "Line Follower|Non-IEEE":
+    process.env.PAYMENT_QR_VALUE_BACKUP_LINE_FOLLOWER_NON_IEEE?.trim() || "",
+  "Maze Solver|RAS":
+    process.env.PAYMENT_QR_VALUE_BACKUP_MAZE_SOLVER_RAS?.trim() || "",
+  "Maze Solver|IEEE":
+    process.env.PAYMENT_QR_VALUE_BACKUP_MAZE_SOLVER_IEEE?.trim() || "",
+  "Maze Solver|Non-IEEE":
+    process.env.PAYMENT_QR_VALUE_BACKUP_MAZE_SOLVER_NON_IEEE?.trim() || "",
+};
+const REGISTRATION_DAILY_LIMIT = 15;
 const WHATSAPP_GROUP_URL =
   process.env.WHATSAPP_GROUP_URL?.trim() ||
   "https://whatsapp.com/channel/0029VbDPraS4inon0RDhAd3P";
@@ -139,6 +197,12 @@ const countByStatus = db.prepare(`
   SELECT payment_status AS status, COUNT(*) AS count
   FROM registrations
   GROUP BY payment_status
+`);
+
+const countRegistrationsToday = db.prepare(`
+  SELECT COUNT(*) AS count
+  FROM registrations
+  WHERE date(created_at) = date('now')
 `);
 
 const countCheckInAll = db.prepare(`
@@ -368,12 +432,43 @@ function validateRegistration(body) {
   return { data, errors };
 }
 
-function googleFormUrlFor(eventTitle, passTitle) {
-  return (
-    GOOGLE_FORM_URL_BY_COMBO[`${eventTitle}|${passTitle}`] ||
+function paymentLinksFor(eventTitle, passTitle, registrationsToday) {
+  const comboKey = `${eventTitle}|${passTitle}`;
+  const useBackup = registrationsToday > REGISTRATION_DAILY_LIMIT;
+  const primaryFormUrl =
+    GOOGLE_FORM_URL_BY_COMBO[comboKey] ||
     GOOGLE_FORM_URLS[passTitle] ||
-    GOOGLE_FORM_URL
-  );
+    GOOGLE_FORM_URL;
+  const primaryQrValue =
+    PAYMENT_QR_VALUE_BY_COMBO[comboKey] ||
+    PAYMENT_QR_VALUES[passTitle] ||
+    PAYMENT_QR_VALUE ||
+    primaryFormUrl;
+
+  if (useBackup) {
+    const backupFormUrl =
+      GOOGLE_FORM_URL_BACKUP_BY_COMBO[comboKey] ||
+      GOOGLE_FORM_URL_BACKUP_BY_PASS[passTitle] ||
+      GOOGLE_FORM_URL_BACKUP;
+
+    if (backupFormUrl) {
+      const backupQrValue =
+        PAYMENT_QR_VALUE_BACKUP_BY_COMBO[comboKey] ||
+        PAYMENT_QR_VALUE_BACKUP_BY_PASS[passTitle] ||
+        PAYMENT_QR_VALUE_BACKUP ||
+        primaryQrValue;
+
+      return {
+        googleFormUrl: backupFormUrl,
+        paymentQrValue: backupQrValue,
+      };
+    }
+  }
+
+  return {
+    googleFormUrl: primaryFormUrl,
+    paymentQrValue: primaryQrValue,
+  };
 }
 
 function createRateLimit(maxAttempts, windowMs, message) {
@@ -559,13 +654,18 @@ app.post("/api/register", registerRateLimit, (req, res) => {
     });
   }
 
-  const paymentFormUrl = googleFormUrlFor(data.eventTitle, data.passTitle);
+  const registrationsToday = Number(countRegistrationsToday.get()?.count ?? 0);
+  const { googleFormUrl, paymentQrValue } = paymentLinksFor(
+    data.eventTitle,
+    data.passTitle,
+    registrationsToday,
+  );
 
   return res.status(201).json({
     id,
     paymentStatus: "PENDING",
-    googleFormUrl: paymentFormUrl,
-    paymentQrValue: PAYMENT_QR_VALUE || paymentFormUrl,
+    googleFormUrl,
+    paymentQrValue,
     whatsappGroupUrl: WHATSAPP_GROUP_URL,
     registration: {
       teamName: data.teamName,
