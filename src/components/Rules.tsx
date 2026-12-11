@@ -7,7 +7,7 @@ export function Rules() {
     <>
       <section id="rules" className="rules">
         <SectionHead
-          index="05 / RULEBOOKS"
+          index="04 / RULEBOOKS"
           titleLines={["Read the", "rules."]}
           aside="Everything you need to compete fair and square. Download the rulebook for your arena."
         />

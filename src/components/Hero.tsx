@@ -15,7 +15,7 @@ export function Hero() {
           <h1>
             {HERO.title} <span>{HERO.titleAccent}</span>
           </h1>
-          <a className="button button--register" href="#passes">
+          <a className="button button--register" href="#rules">
             HEED THE CALL AND JOIN <strong aria-hidden="true">→</strong>
           </a>
         </div>

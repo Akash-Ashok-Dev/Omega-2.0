@@ -15,7 +15,7 @@ export function Passes() {
     <>
       <section id="passes" className="passes">
         <SectionHead
-          index="03 / REGISTER"
+          index="05 / REGISTER"
           accent="orange"
           titleLines={["Choose your", "pass"]}
           aside="One badge. A festival-sized experience."

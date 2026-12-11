@@ -24,8 +24,8 @@ export default function App() {
         <Marquee />
         <Events />
         <EventGallery />
-        <Passes />
         <Rules />
+        <Passes />
         <Timeline />
       </main>
 
