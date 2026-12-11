@@ -58,12 +58,12 @@ const TRANSACTION_ID_RE = /^[A-Za-z0-9._/-]{4,100}$/;
 function memberHasContent(member: MemberInput) {
   return Boolean(
     member.name.trim() ||
-      member.mobileNumber.trim() ||
-      member.mail.trim() ||
-      member.department.trim() ||
-      member.college.trim() ||
-      member.rasId.trim() ||
-      member.ieeeId.trim(),
+    member.mobileNumber.trim() ||
+    member.mail.trim() ||
+    member.department.trim() ||
+    member.college.trim() ||
+    member.rasId.trim() ||
+    member.ieeeId.trim(),
   );
 }
 
@@ -114,7 +114,7 @@ export function RegistrationModal({
       const dialog = dialogRef.current;
       if (!dialog) return;
       const focusable = dialog.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select, a[href]',
+        "button:not([disabled]), input:not([disabled]), select, a[href]",
       );
       if (!focusable.length) return;
       const first = focusable[0];
@@ -318,9 +318,10 @@ export function RegistrationModal({
             <h2 id="registration-modal-title">{headline}</h2>
             {phase === "form" && (
               <p>
-                Enter your team name and member details below. Member 1 is the
-                team leader; members 2–3 are optional. Every required field must
-                be complete before you continue.
+                Enter your team name and member details below. Each team can
+                consist of 1 to 3 members. Member 1 must be the Team Leader,
+                while Members 2 and 3 are optional. Please ensure all required
+                fields are completed before proceeding.
               </p>
             )}
             {phase === "qr" && (
@@ -514,12 +515,6 @@ export function RegistrationModal({
                           : `Team member ${index + 1}`}
                         <span>{isLeader ? "required" : "optional"}</span>
                       </legend>
-                      {!isLeader && (
-                        <p className="registration-team-member__hint">
-                          Leave blank if this member is not participating. If
-                          any field is filled, all fields are required.
-                        </p>
-                      )}
                       <div className="registration-team-member__fields">
                         <label className="registration-team-member__field--third">
                           Name

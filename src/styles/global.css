@@ -3734,6 +3734,13 @@ a.win__desk-row:hover b {
   gap: 18px;
 }
 
+.topbar__separator {
+  width: 1px;
+  height: 14px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
 /* ---------- admin check-in ---------- */
 .admin-tabs {
   display: flex;

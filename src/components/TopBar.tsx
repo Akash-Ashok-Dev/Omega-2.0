@@ -13,6 +13,7 @@ export function TopBar() {
         <a className="topbar__cta" href="/ticket">
           MY TICKET
         </a>
+        <span className="topbar__separator" aria-hidden="true" />
         <a className="topbar__cta" href="#contact">
           MEET THE TEAM ↗
         </a>
