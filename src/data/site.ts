@@ -48,8 +48,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "events", index: "02", label: "EVENTS" },
   { id: "gallery", index: "03", label: "EVENT PICS" },
   { id: "passes", index: "04", label: "PASSES" },
-  { id: "timeline", index: "05", label: "TIMELINE" },
-  { id: "rules", index: "06", label: "RULES" },
+  { id: "rules", index: "05", label: "RULES" },
+  { id: "timeline", index: "06", label: "TIMELINE" },
 ] as const;
 
 export const EVENT_START = "2027-02-20T09:00:00+05:30";
