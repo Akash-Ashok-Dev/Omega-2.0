@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { QRCodeSVG } from "qrcode.react";
 
 import { apiUrl } from "@/lib/api";
 
@@ -326,8 +325,8 @@ export function RegistrationModal({
             )}
             {phase === "qr" && (
               <p>
-                Scan the QR code with any UPI app to complete your payment. Keep
-                the transaction ID or reference number from your payment receipt
+                Open the payment link to complete your payment. Keep the
+                transaction ID or reference number from your payment receipt
                 handy, then click next.
               </p>
             )}
@@ -361,9 +360,8 @@ export function RegistrationModal({
                   {result.registration.passTitle}
                 </p>
                 <p>
-                  Open your UPI app, scan this QR code, and pay the pass amount.
-                  After paying, tap next and submit the transaction ID shown in
-                  your app.
+                  Open the payment link and pay the pass amount. After paying,
+                  tap next and submit the transaction ID shown in your receipt.
                 </p>
                 <p>
                   Your pass will be confirmed after the organizers verify your
@@ -371,26 +369,9 @@ export function RegistrationModal({
                   the ticket page.
                 </p>
               </div>
-              <div className="registration-modal__qr">
-                <div className="registration-modal__qr-code">
-                  <QRCodeSVG
-                    value={result.paymentQrValue}
-                    size={220}
-                    level="M"
-                    bgColor="#ffffff"
-                    fgColor="#000000"
-                    marginSize={2}
-                    title="Payment QR code"
-                  />
-                </div>
-                <span>SCAN TO PAY</span>
-                <a
-                  className="registration-modal__qr-link"
-                  href={result.googleFormUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {result.googleFormUrl}
+              <div className="registration-modal__form-link">
+                <a href={result.googleFormUrl} target="_blank" rel="noreferrer">
+                  Open payment link ↗
                 </a>
               </div>
               <div className="registration-modal__actions">
