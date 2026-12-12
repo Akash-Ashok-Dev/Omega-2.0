@@ -78,8 +78,8 @@ function buildMaterials() {
       envMapIntensity: 2.4,
     }),
     eye: new THREE.MeshStandardMaterial({
-      color: "#0a2330",
-      emissive: new THREE.Color("#7fe2ff"),
+      color: "#06131f",
+      emissive: new THREE.Color("#57b6ff"),
       emissiveIntensity: 5,
       toneMapped: false,
     }),
@@ -668,134 +668,184 @@ function Head({ mats }: { mats: Mats }) {
 
   return (
     <group ref={morph}>
-      <group ref={idle}>
+      <group ref={idle} scale={1.06}>
         {/* neck */}
         <Cyl
-          radiusTop={0.11}
-          height={0.24}
+          radiusTop={0.12}
+          height={0.26}
           mat={mats.carbon}
-          position={[0, -0.16, 0]}
+          position={[0, -0.17, 0]}
         />
         <Cyl
-          radiusTop={0.15}
+          radiusTop={0.16}
           height={0.12}
           mat={mats.steel}
           position={[0, -0.03, 0]}
         />
-        {/* skull / face */}
+        {/* skull / black face mass */}
         <RBox
-          size={[0.4, 0.44, 0.4]}
+          size={[0.44, 0.44, 0.42]}
           mat={mats.black}
-          radius={0.1}
-          position={[0, 0.2, 0.02]}
+          radius={0.14}
+          position={[0, 0.21, 0.02]}
         />
-        {/* helmet shell */}
+        {/* helmet dome */}
         <RBox
-          size={[0.46, 0.24, 0.44]}
+          size={[0.5, 0.28, 0.46]}
+          mat={mats.yellow}
+          radius={0.13}
+          position={[0, 0.38, -0.01]}
+        />
+        <RBox
+          size={[0.4, 0.16, 0.38]}
           mat={mats.yellow}
           radius={0.1}
-          position={[0, 0.36, -0.01]}
+          position={[0, 0.52, -0.03]}
         />
         <RBox
-          size={[0.14, 0.36, 0.34]}
-          mat={mats.yellow}
-          radius={0.05}
-          position={[0, 0.3, -0.17]}
+          size={[0.3, 0.14, 0.34]}
+          mat={mats.yellowDark}
+          radius={0.07}
+          position={[0, 0.26, -0.18]}
         />
-        {/* cheek guards */}
+        {/* forehead crest */}
         <RBox
-          size={[0.1, 0.24, 0.12]}
-          mat={mats.yellow}
-          radius={0.03}
-          position={[0.2, 0.16, 0.15]}
-          rotation={[0, 0.24, 0]}
-        />
-        <RBox
-          size={[0.1, 0.24, 0.12]}
+          size={[0.1, 0.16, 0.24]}
           mat={mats.yellow}
           radius={0.03}
-          position={[-0.2, 0.16, 0.15]}
-          rotation={[0, -0.24, 0]}
-        />
-        {/* faceplate */}
-        <RBox
-          size={[0.28, 0.25, 0.08]}
-          mat={mats.carbon}
-          radius={0.03}
-          position={[0, 0.14, 0.22]}
-        />
-        <RBox
-          size={[0.2, 0.07, 0.06]}
-          mat={mats.black}
-          radius={0.02}
-          position={[0, 0.02, 0.235]}
-        />
-        {/* eyes */}
-        <RBox
-          size={[0.11, 0.038, 0.05]}
-          mat={mats.eye}
-          radius={0.012}
-          position={[0.1, 0.24, 0.235]}
-          rotation={[0.1, 0, -0.16]}
-        />
-        <RBox
-          size={[0.11, 0.038, 0.05]}
-          mat={mats.eye}
-          radius={0.012}
-          position={[-0.1, 0.24, 0.235]}
-          rotation={[0.1, 0, 0.16]}
+          position={[0, 0.51, 0.1]}
         />
         {/* brow */}
         <RBox
-          size={[0.36, 0.07, 0.08]}
+          size={[0.34, 0.07, 0.1]}
           mat={mats.yellow}
-          radius={0.02}
-          position={[0, 0.32, 0.2]}
-        />
-        {/* horns */}
-        <RBox
-          size={[0.06, 0.24, 0.1]}
-          mat={mats.yellow}
-          radius={0.02}
-          position={[0.2, 0.47, -0.05]}
-          rotation={[0, 0, -0.38]}
+          radius={0.025}
+          position={[0, 0.315, 0.19]}
         />
         <RBox
-          size={[0.06, 0.24, 0.1]}
+          size={[0.08, 0.09, 0.12]}
+          mat={mats.yellow}
+          radius={0.025}
+          position={[0, 0.3, 0.235]}
+        />
+        {/* glowing eye sockets */}
+        <RBox
+          size={[0.15, 0.11, 0.05]}
+          mat={mats.black}
+          radius={0.02}
+          position={[0.095, 0.235, 0.215]}
+          rotation={[0, 0, -0.1]}
+        />
+        <RBox
+          size={[0.15, 0.11, 0.05]}
+          mat={mats.black}
+          radius={0.02}
+          position={[-0.095, 0.235, 0.215]}
+          rotation={[0, 0, 0.1]}
+        />
+        <RBox
+          size={[0.105, 0.05, 0.04]}
+          mat={mats.eye}
+          radius={0.014}
+          position={[0.095, 0.238, 0.242]}
+          rotation={[0.06, 0, -0.14]}
+        />
+        <RBox
+          size={[0.105, 0.05, 0.04]}
+          mat={mats.eye}
+          radius={0.014}
+          position={[-0.095, 0.238, 0.242]}
+          rotation={[0.06, 0, 0.14]}
+        />
+        {/* nose ridge */}
+        <RBox
+          size={[0.06, 0.16, 0.09]}
           mat={mats.yellow}
           radius={0.02}
-          position={[-0.2, 0.47, -0.05]}
-          rotation={[0, 0, 0.38]}
+          position={[0, 0.185, 0.225]}
+        />
+        {/* cheek guards */}
+        <RBox
+          size={[0.11, 0.24, 0.16]}
+          mat={mats.yellow}
+          radius={0.035}
+          position={[0.205, 0.15, 0.13]}
+          rotation={[0, 0.3, 0]}
+        />
+        <RBox
+          size={[0.11, 0.24, 0.16]}
+          mat={mats.yellow}
+          radius={0.035}
+          position={[-0.205, 0.15, 0.13]}
+          rotation={[0, -0.3, 0]}
+        />
+        {/* mouth grille */}
+        <RBox
+          size={[0.19, 0.07, 0.05]}
+          mat={mats.carbon}
+          radius={0.018}
+          position={[0, 0.085, 0.228]}
+        />
+        {[-0.04, 0, 0.04].map((offset) => (
+          <RBox
+            key={offset}
+            size={[0.14, 0.012, 0.02]}
+            mat={mats.steel}
+            radius={0.004}
+            position={[0, 0.085 + offset, 0.248]}
+          />
+        ))}
+        {/* chin guard */}
+        <RBox
+          size={[0.25, 0.1, 0.11]}
+          mat={mats.yellow}
+          radius={0.03}
+          position={[0, 0.005, 0.195]}
         />
         {/* ear discs */}
-        <Cyl
-          radiusTop={0.11}
-          height={0.06}
-          mat={mats.yellowDark}
-          position={[0.23, 0.22, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-        />
-        <Cyl
-          radiusTop={0.11}
-          height={0.06}
-          mat={mats.yellowDark}
-          position={[-0.23, 0.22, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-        />
-        <Cyl
-          radiusTop={0.05}
-          height={0.08}
-          mat={mats.chrome}
-          position={[0.25, 0.22, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-        />
-        <Cyl
-          radiusTop={0.05}
-          height={0.08}
-          mat={mats.chrome}
-          position={[-0.25, 0.22, 0]}
-          rotation={[0, 0, Math.PI / 2]}
-        />
+        {[1, -1].map((side) => (
+          <group key={side}>
+            <Cyl
+              radiusTop={0.125}
+              height={0.06}
+              mat={mats.yellow}
+              position={[side * 0.245, 0.24, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+            />
+            <Cyl
+              radiusTop={0.085}
+              height={0.068}
+              mat={mats.black}
+              position={[side * 0.252, 0.24, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+            />
+            <Cyl
+              radiusTop={0.04}
+              height={0.076}
+              mat={mats.chrome}
+              position={[side * 0.258, 0.24, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+            />
+          </group>
+        ))}
+        {/* antennae */}
+        {[1, -1].map((side) => (
+          <group
+            key={side}
+            position={[side * 0.14, 0.56, -0.05]}
+            rotation={[0, 0, side * -0.22]}
+          >
+            <Cyl
+              radiusTop={0.016}
+              height={0.2}
+              mat={mats.steel}
+              position={[0, 0.09, 0]}
+            />
+            <mesh material={mats.yellow} position={[0, 0.2, 0]}>
+              <sphereGeometry args={[0.032, 12, 10]} />
+            </mesh>
+          </group>
+        ))}
       </group>
     </group>
   );
@@ -808,8 +858,8 @@ function Head({ mats }: { mats: Mats }) {
 function BodyCore({ mats }: { mats: Mats }) {
   return (
     <Morph
-      from={0.2}
-      to={0.6}
+      from={0.18}
+      to={0.54}
       robot={{ p: [0, 2.32, 0], s: [0.53, 1.62, 0.148] }}
       car={{ p: [0, 0.74, -0.02] }}
     >
@@ -888,8 +938,8 @@ function TorsoInnards({ mats }: { mats: Mats }) {
       <Morph
         robot={{ p: [0, 1.8, 0] }}
         car={{ p: [0, 0.9, -1.05], s: [0.6, 0.5, 0.65] }}
-        from={0.18}
-        to={0.56}
+        from={0.17}
+        to={0.52}
       >
         <RBox
           size={[0.78, 0.34, 0.5]}
@@ -993,8 +1043,8 @@ function CarBody({ mats }: { mats: Mats }) {
 
   return (
     <Morph
-      from={0.2}
-      to={0.62}
+      from={0.18}
+      to={0.54}
       robot={{ p: [0, 2.38, 0], s: [0.23, 0.23, 0.23] }}
       car={{ p: [0, 0, 0] }}
     >
@@ -1028,8 +1078,8 @@ function ChestArmor({ mats }: { mats: Mats }) {
             p: [side * 0.43, 1.12, 1.5],
             r: [0.04, 0, 0],
           }}
-          from={0.3}
-          to={0.66}
+          from={0.22}
+          to={0.52}
         >
           <RBox
             size={[0.84, 0.09, 1.18]}
@@ -1064,8 +1114,8 @@ function ChestArmor({ mats }: { mats: Mats }) {
           p: [0, 1.26, 0.68],
           r: [0.553, 0, 0],
         }}
-        from={0.3}
-        to={0.64}
+        from={0.24}
+        to={0.54}
       >
         <RBox
           size={[1.36, 0.055, 0.72]}
@@ -1100,8 +1150,8 @@ function BackArmor({ mats }: { mats: Mats }) {
           s: [0.66, 1, 0.57],
         }}
         car={{ p: [0, 1.475, -0.07] }}
-        from={0.4}
-        to={0.64}
+        from={0.3}
+        to={0.54}
       >
         <RBox
           size={[1.5, 0.09, 0.94]}
@@ -1130,8 +1180,8 @@ function BackArmor({ mats }: { mats: Mats }) {
           s: [0.7, 1, 0.52],
         }}
         car={{ p: [0, 1.29, -0.82], r: [-0.47, 0, 0] }}
-        from={0.4}
-        to={0.64}
+        from={0.32}
+        to={0.56}
       >
         <RBox
           size={[1.3, 0.05, 0.66]}
@@ -1154,8 +1204,8 @@ function WaistArmor({ mats }: { mats: Mats }) {
           s: [0.58, 1, 0.68],
         }}
         car={{ p: [0, 1.12, -1.56], r: [-0.04, 0, 0] }}
-        from={0.28}
-        to={0.68}
+        from={0.24}
+        to={0.56}
       >
         <RBox
           size={[1.54, 0.1, 0.64]}
@@ -1190,8 +1240,8 @@ function WaistArmor({ mats }: { mats: Mats }) {
           s: [0.42, 0.46, 0.7],
         }}
         car={{ p: [0, 0.83, 2.23] }}
-        from={0.3}
-        to={0.7}
+        from={0.24}
+        to={0.56}
       >
         <RBox
           size={[1.74, 0.42, 0.24]}
@@ -1214,8 +1264,8 @@ function WaistArmor({ mats }: { mats: Mats }) {
           s: [0.45, 0.5, 0.82],
         }}
         car={{ p: [0, 0.83, -2.21] }}
-        from={0.3}
-        to={0.7}
+        from={0.24}
+        to={0.56}
       >
         <RBox
           size={[1.7, 0.38, 0.22]}
@@ -1245,8 +1295,8 @@ function SideArmor({ mats }: { mats: Mats }) {
             s: [4, 0.26, 0.33],
           }}
           car={{ p: [side * 0.945, 0.84, -0.1] }}
-          from={0.28}
-          to={0.64}
+          from={0.24}
+          to={0.54}
         >
           <RBox
             size={[0.1, 0.46, 2.08]}
@@ -1271,8 +1321,8 @@ function SideArmor({ mats }: { mats: Mats }) {
             s: [3.8, 0.4, 0.3],
           }}
           car={{ p: [side * 0.93, 0.53, 0.02] }}
-          from={0.3}
-          to={0.66}
+          from={0.26}
+          to={0.56}
         >
           <RBox
             size={[0.09, 0.22, 2.4]}
@@ -1307,8 +1357,8 @@ function Fenders({ mats }: { mats: Mats }) {
             r: [0, 0, 0],
             s: [0.78, 0.82, 0.78],
           }}
-          from={0.42}
-          to={0.7}
+          from={0.26}
+          to={0.52}
         >
           <RBox
             size={[0.3, 0.32, 1.16]}
@@ -1350,8 +1400,8 @@ function Fenders({ mats }: { mats: Mats }) {
             r: [0, 0, 0],
             s: [0.78, 0.82, 0.78],
           }}
-          from={0.4}
-          to={0.68}
+          from={0.26}
+          to={0.52}
         >
           <RBox
             size={[0.3, 0.32, 1.0]}
@@ -1388,29 +1438,29 @@ function Wheels({ mats }: { mats: Mats }) {
       key: "front-left",
       robot: { p: [0.82, 2.76, -0.3], s: [0.88, 0.88, 0.88] },
       car: { p: [0.9, 0.4, 1.38] },
-      from: 0.28,
-      to: 0.56,
+      from: 0.22,
+      to: 0.48,
     },
     {
       key: "front-right",
       robot: { p: [-0.82, 2.76, -0.3], s: [0.88, 0.88, 0.88] },
       car: { p: [-0.9, 0.4, 1.38] },
-      from: 0.28,
-      to: 0.56,
+      from: 0.22,
+      to: 0.48,
     },
     {
       key: "rear-left",
       robot: { p: [0.54, 0.64, -0.17], s: [0.88, 0.88, 0.88] },
       car: { p: [0.9, 0.4, -1.38] },
-      from: 0.26,
-      to: 0.54,
+      from: 0.2,
+      to: 0.46,
     },
     {
       key: "rear-right",
       robot: { p: [-0.54, 0.64, -0.17], s: [0.88, 0.88, 0.88] },
       car: { p: [-0.9, 0.4, -1.38] },
-      from: 0.26,
-      to: 0.54,
+      from: 0.2,
+      to: 0.46,
     },
   ];
 
@@ -1514,7 +1564,7 @@ function AutobotBadge() {
   useFrame(() => {
     if (!badgeRef.current) return;
     const material = badgeRef.current.material as THREE.MeshBasicMaterial;
-    material.opacity = smoothstep(0.72, 0.9, progress.current) * 0.9;
+    material.opacity = smoothstep(0.62, 0.8, progress.current) * 0.9;
   });
 
   if (!texture) return null;
@@ -1542,16 +1592,16 @@ function CarDetails({ mats }: { mats: Mats }) {
   const cabinRef = useRef<THREE.Group>(null);
 
   useFrame(() => {
-    const open = smoothstep(0.66, 0.9, progress.current);
+    const open = smoothstep(0.58, 0.78, progress.current);
     mats.headlight.opacity = open;
     mats.headlight.emissiveIntensity = 2 + open * 7;
-    mats.taillight.opacity = smoothstep(0.7, 0.92, progress.current);
-    mats.grille.opacity = smoothstep(0.62, 0.84, progress.current);
+    mats.taillight.opacity = smoothstep(0.6, 0.8, progress.current);
+    mats.grille.opacity = smoothstep(0.5, 0.72, progress.current);
     if (detailGroup.current) {
-      detailGroup.current.visible = progress.current > 0.52;
+      detailGroup.current.visible = progress.current > 0.54;
     }
     if (cabinRef.current) {
-      cabinRef.current.visible = progress.current > 0.46;
+      cabinRef.current.visible = progress.current > 0.48;
     }
   });
 
@@ -1727,13 +1777,27 @@ function CarDetails({ mats }: { mats: Mats }) {
             />
           </group>
         ))}
+        {/* rear quarter vents */}
+        {[1, -1].map((side) => (
+          <group key={side} position={[side * 0.916, 1.0, -1.02]}>
+            {[0, 1, 2].map((index) => (
+              <RBox
+                key={index}
+                size={[0.02, 0.085, 0.022]}
+                mat={mats.carbon}
+                radius={0.005}
+                position={[0, 0, (index - 1) * 0.055]}
+              />
+            ))}
+          </group>
+        ))}
         {/* subtle underglow */}
         <mesh position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[2.0, 3.8]} />
           <meshBasicMaterial
             color="#ffb300"
             transparent
-            opacity={0.075 * smoothstep(0.7, 0.95, progress.current)}
+            opacity={0.075 * smoothstep(0.62, 0.85, progress.current)}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
             toneMapped={false}
@@ -1794,11 +1858,11 @@ function CarDetails({ mats }: { mats: Mats }) {
         {[1, -1].map((side) => (
           <RBox
             key={side}
-            size={[0.018, 0.17, 0.28]}
+            size={[0.02, 0.19, 0.34]}
             mat={mats.glass}
             radius={0.008}
-            position={[side * 0.792, 1.235, -0.9]}
-            rotation={[-0.46, 0, side * 0.2]}
+            position={[side * 0.838, 1.225, -0.88]}
+            rotation={[-0.48, 0, side * 0.34]}
           />
         ))}
         {/* beltline trim */}
@@ -1911,7 +1975,7 @@ function Ground() {
       glowRef.current.scale.setScalar(1.25 + t * 0.35);
     }
     if (ringRef.current) {
-      const shock = smoothstep(0.66, 0.94, progress.current);
+      const shock = smoothstep(0.56, 0.84, progress.current);
       const ringMaterial = ringRef.current.material as THREE.MeshBasicMaterial;
       ringMaterial.opacity = Math.sin(shock * Math.PI) * 0.42;
       ringRef.current.scale.setScalar(0.9 + shock * 3.2);
@@ -1995,8 +2059,9 @@ function Sparks() {
 
   useFrame((state) => {
     if (!points.current) return;
-    const active = smoothstep(0.16, 0.3, progress.current) *
-      (1 - smoothstep(0.78, 0.92, progress.current));
+    const active =
+      smoothstep(0.16, 0.28, progress.current) *
+      (1 - smoothstep(0.68, 0.82, progress.current));
     const material = points.current.material as THREE.PointsMaterial;
     material.opacity = active * 0.85;
     if (active <= 0.001) return;
@@ -2052,21 +2117,21 @@ function TransformationGlow({ mats }: { mats: Mats }) {
   useFrame((state) => {
     if (!group.current) return;
     const intensity =
-      smoothstep(0.2, 0.42, progress.current) *
-      (1 - smoothstep(0.68, 0.86, progress.current));
+      smoothstep(0.2, 0.4, progress.current) *
+      (1 - smoothstep(0.58, 0.74, progress.current));
     mats.glow.opacity = intensity * 0.55;
     group.current.visible = intensity > 0.01;
     group.current.rotation.y = state.clock.elapsedTime * 0.7;
     group.current.scale.setScalar(0.8 + intensity * 0.5);
 
     const flash =
-      smoothstep(0.32, 0.47, progress.current) *
-      (1 - smoothstep(0.58, 0.72, progress.current));
+      smoothstep(0.24, 0.36, progress.current) *
+      (1 - smoothstep(0.5, 0.62, progress.current));
     if (flashRef.current) {
       const material = flashRef.current.material as THREE.SpriteMaterial;
-      material.opacity = flash * 0.55;
+      material.opacity = flash * 0.68;
       flashRef.current.visible = flash > 0.01;
-      flashRef.current.scale.setScalar(2.6 + flash * 2.4);
+      flashRef.current.scale.setScalar(2.8 + flash * 2.6);
     }
   });
 
@@ -2114,7 +2179,7 @@ function TransformationGlow({ mats }: { mats: Mats }) {
 const CAM_START = new THREE.Vector3(4.9, 3.05, 7.9);
 const CAM_END = new THREE.Vector3(5.35, 2.15, 7.3);
 const LOOK_START = new THREE.Vector3(0, 1.78, 0);
-const LOOK_END = new THREE.Vector3(0, 0.92, 0.12);
+const LOOK_END = new THREE.Vector3(0, 0.8, 0.12);
 
 function CameraRig() {
   const { progress } = useSceneContext();
@@ -2147,8 +2212,17 @@ function CameraRig() {
 }
 
 function Model({ mats }: { mats: Mats }) {
+  const { progress } = useSceneContext();
+  const root = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    if (!root.current) return;
+    const turn = easeInOut(clamp01((progress.current - 0.08) / 0.74));
+    root.current.rotation.y = turn * (Math.PI / 2);
+  });
+
   return (
-    <group position={[0, 0, 0]}>
+    <group ref={root} position={[0, 0, 0]}>
       <CarBody mats={mats} />
       <BodyCore mats={mats} />
       <TorsoInnards mats={mats} />

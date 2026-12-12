@@ -31,7 +31,7 @@ main {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  padding: clamp(88px, 11vh, 132px) var(--gutter) clamp(26px, 4.5vh, 52px)
+  padding: clamp(116px, 14.5vh, 150px) var(--gutter) clamp(26px, 4.5vh, 52px)
     calc(var(--gutter) + 4px);
   background: radial-gradient(
       58% 66% at 70% 48%,
@@ -343,7 +343,7 @@ main {
 
 @media (max-width: 1080px) {
   .hero-pin {
-    padding-top: clamp(82px, 10vh, 112px);
+    padding-top: clamp(104px, 12.5vh, 128px);
   }
 
   .hero-copy {
@@ -375,7 +375,7 @@ main {
   }
 
   .hero-pin {
-    padding: 92px 6vw 22px;
+    padding: 100px 6vw 22px;
   }
 
   .hero-copy {
@@ -414,8 +414,8 @@ main {
   }
 
   .hero-stage {
-    inset: auto -8% -2% -8%;
-    height: 54%;
+    inset: auto -8% 64px -8%;
+    height: 52%;
     min-height: 330px;
   }
 
@@ -478,9 +478,54 @@ main {
   }
 
   .hero-stage {
-    height: 48%;
+    height: 50%;
     min-height: 290px;
-    inset: auto -16% -1% -16%;
+    inset: auto -16% 66px -16%;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+
+  .topbar .status {
+    display: none;
+  }
+
+  .topbar__actions {
+    gap: 10px;
+    font-size: 0.62rem;
+  }
+
+  .topbar .autobot-device {
+    width: 56px;
+    height: 56px;
+  }
+
+  .topbar .autobot-holo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .topbar .autobot-rings--outer {
+    inset: -5px;
+  }
+
+  .topbar .autobot-status {
+    display: none;
+  }
+
+  .hero-pin {
+    padding: 96px 5vw 20px;
+  }
+
+  .hero-copy {
+    gap: 10px;
+  }
+
+  .hero-scroll {
+    display: none;
   }
 }
 

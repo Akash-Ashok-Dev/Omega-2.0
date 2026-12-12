@@ -18,8 +18,8 @@ function canUseWebGL() {
 }
 
 const HERO_FORM_LABELS = [
-  { until: 0.16, label: "BIPEDAL MODE" },
-  { until: 0.86, label: "TRANSFORMING" },
+  { until: 0.12, label: "BIPEDAL MODE" },
+  { until: 0.62, label: "TRANSFORMING" },
   { until: 1.01, label: "VEHICLE MODE" },
 ] as const;
 
@@ -61,14 +61,15 @@ export function Hero() {
         if (barRef.current) {
           barRef.current.style.transform = `scaleX(${value})`;
         }
+        if (formRef.current) {
+          const next = HERO_FORM_LABELS.find((item) => value < item.until);
+          formRef.current.textContent = next?.label ?? "VEHICLE MODE";
+        }
         return;
       }
     }
 
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.innerWidth < 640
-    ) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       section.style.setProperty("--p", "0");
       progressRef.current = 0;
       return;
