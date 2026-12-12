@@ -380,6 +380,8 @@ function Arm({
   useFrame((state) => {
     const t = easeInOut(clamp01((progress.current - 0.14) / 0.3));
     const idle = 1 - smoothstep(0.06, 0.16, progress.current);
+    // Retract the arm into the chassis as the shell closes.
+    const retract = 1 - smoothstep(0.52, 0.64, progress.current);
 
     if (shoulder.current) {
       shoulder.current.position.lerpVectors(from.position, to.position, t);
@@ -388,7 +390,8 @@ function Arm({
         to.quaternion,
         t,
       );
-      shoulder.current.scale.setScalar(1 - t * 0.2);
+      shoulder.current.scale.setScalar((1 - t * 0.2) * retract);
+      shoulder.current.visible = retract > 0.01;
     }
 
     if (upper.current) {
@@ -522,16 +525,21 @@ function Leg({ side, mats }: { side: 1 | -1; mats: Mats }) {
   const to = useMemo(
     () =>
       preparePose({
-        p: [side * 0.4, 0.8, -0.5],
+        // Folded up into the chassis so no foot pokes through the bodywork.
+        p: [side * 0.42, 1.32, -0.42],
         r: [-1.5, 0, 0],
-        s: [0.78, 0.78, 0.78],
+        s: [0.72, 0.72, 0.72],
       }),
     [side],
   );
 
   useFrame(() => {
     const t = easeInOut(clamp01((progress.current - 0.13) / 0.34));
+    // Retract the leg into the chassis as the shell closes; this also stops
+    // stray pistons poking out under the sills.
+    const retract = 1 - smoothstep(0.54, 0.68, progress.current);
     if (hip.current) {
+      hip.current.visible = retract > 0.01;
       hip.current.position.lerpVectors(from.position, to.position, t);
       hip.current.quaternion.slerpQuaternions(
         from.quaternion,
@@ -539,6 +547,7 @@ function Leg({ side, mats }: { side: 1 | -1; mats: Mats }) {
         t,
       );
       hip.current.scale.lerpVectors(from.scale, to.scale, t);
+      hip.current.scale.multiplyScalar(retract);
     }
     if (knee.current) knee.current.rotation.x = t * 2.15;
     if (ankle.current) ankle.current.rotation.x = t * -1.4;
@@ -730,32 +739,32 @@ function Head({ mats }: { mats: Mats }) {
         />
         {/* glowing eye sockets */}
         <RBox
-          size={[0.15, 0.11, 0.05]}
+          size={[0.135, 0.088, 0.05]}
           mat={mats.black}
           radius={0.02}
-          position={[0.095, 0.235, 0.215]}
-          rotation={[0, 0, -0.1]}
+          position={[0.093, 0.238, 0.215]}
+          rotation={[0, 0, -0.13]}
         />
         <RBox
-          size={[0.15, 0.11, 0.05]}
+          size={[0.135, 0.088, 0.05]}
           mat={mats.black}
           radius={0.02}
-          position={[-0.095, 0.235, 0.215]}
-          rotation={[0, 0, 0.1]}
+          position={[-0.093, 0.238, 0.215]}
+          rotation={[0, 0, 0.13]}
         />
         <RBox
-          size={[0.105, 0.05, 0.04]}
+          size={[0.108, 0.046, 0.04]}
           mat={mats.eye}
-          radius={0.014}
-          position={[0.095, 0.238, 0.242]}
-          rotation={[0.06, 0, -0.14]}
+          radius={0.013}
+          position={[0.093, 0.24, 0.242]}
+          rotation={[0.06, 0, -0.2]}
         />
         <RBox
-          size={[0.105, 0.05, 0.04]}
+          size={[0.108, 0.046, 0.04]}
           mat={mats.eye}
-          radius={0.014}
-          position={[-0.095, 0.238, 0.242]}
-          rotation={[0.06, 0, 0.14]}
+          radius={0.013}
+          position={[-0.093, 0.24, 0.242]}
+          rotation={[0.06, 0, 0.2]}
         />
         {/* nose ridge */}
         <RBox
@@ -1681,11 +1690,11 @@ function CarDetails({ mats }: { mats: Mats }) {
         />
         {/* rear spoiler lip */}
         <RBox
-          size={[1.42, 0.045, 0.2]}
+          size={[1.5, 0.035, 0.17]}
           mat={mats.yellow}
-          radius={0.02}
-          position={[0, 1.12, -1.94]}
-          rotation={[-0.14, 0, 0]}
+          radius={0.018}
+          position={[0, 1.06, -2.02]}
+          rotation={[-0.07, 0, 0]}
         />
         {/* taillights */}
         {[1, -1].map((side) => (
@@ -2122,21 +2131,24 @@ function TransformationGlow({ mats }: { mats: Mats }) {
     mats.glow.opacity = intensity * 0.55;
     group.current.visible = intensity > 0.01;
     group.current.rotation.y = state.clock.elapsedTime * 0.7;
+    // Ride down from chest height in robot mode to the floor as the car forms.
+    group.current.position.y =
+      1.45 - 1.22 * smoothstep(0.24, 0.62, progress.current);
     group.current.scale.setScalar(0.8 + intensity * 0.5);
 
     const flash =
-      smoothstep(0.24, 0.36, progress.current) *
-      (1 - smoothstep(0.5, 0.62, progress.current));
+      smoothstep(0.22, 0.34, progress.current) *
+      (1 - smoothstep(0.49, 0.62, progress.current));
     if (flashRef.current) {
       const material = flashRef.current.material as THREE.SpriteMaterial;
-      material.opacity = flash * 0.68;
+      material.opacity = flash * 0.78;
       flashRef.current.visible = flash > 0.01;
-      flashRef.current.scale.setScalar(2.8 + flash * 2.6);
+      flashRef.current.scale.setScalar(2.9 + flash * 2.8);
     }
   });
 
   return (
-    <group ref={group} position={[0, 1.25, 0]} visible={false}>
+    <group ref={group} position={[0, 1.45, 0]} visible={false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.45, 0.015, 8, 96]} />
         <primitive object={mats.glow} attach="material" />
@@ -2145,16 +2157,6 @@ function TransformationGlow({ mats }: { mats: Mats }) {
         <torusGeometry args={[1.65, 0.006, 8, 96]} />
         <primitive object={mats.glow} attach="material" />
       </mesh>
-      {[0, 1, 2, 3].map((index) => (
-        <mesh
-          key={index}
-          rotation={[0, (index / 4) * Math.PI * 2, 0]}
-          position={[0, 0, 0]}
-        >
-          <planeGeometry args={[0.02, 2.6]} />
-          <primitive object={mats.glow} attach="material" />
-        </mesh>
-      ))}
       {flashTexture ? (
         <sprite ref={flashRef} position={[0, 0.1, 0.4]} scale={[4, 4, 1]}>
           <spriteMaterial
